@@ -1,1 +1,19 @@
-{"name":"gspro-tablet-remote","version":"0.2.0","private":true,"scripts":{"start":"node server.js","test":"node --test","test:ui":"node scripts/browser-check.js"},"engines":{"node":">=22"},"dependencies":{"qrcode":"1.5.4"},"devDependencies":{"playwright":"1.62.1"}}
+{
+  "name": "baytap",
+  "version": "0.2.1",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "test:ui": "node scripts/browser-check.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

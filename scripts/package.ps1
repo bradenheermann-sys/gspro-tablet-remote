@@ -3,9 +3,9 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot -Parent
 $version = (Get-Content (Join-Path $projectRoot 'package.json') -Raw | ConvertFrom-Json).version
 $stage = Join-Path $projectRoot ('dist/build-' + [guid]::NewGuid().ToString('N'))
-$appFolder = Join-Path $stage 'GSPro-Tablet-Remote'
+$appFolder = Join-Path $stage 'BayTap'
 New-Item -ItemType Directory -Path $appFolder -Force | Out-Null
-$files = @('server.js', 'bridge.js', 'shortcuts.js', 'keyboard.ps1', 'input.cs', 'start.cmd', 'package.json', 'package-lock.json', 'README.md', 'CHANGELOG.md')
+$files = @('server.js', 'bridge.js', 'shortcuts.js', 'keyboard.ps1', 'input.cs', 'start.cmd', 'create-shortcut.ps1', 'Create BayTap Shortcut.cmd', 'package.json', 'package-lock.json', 'README.md', 'CHANGELOG.md')
 foreach ($file in $files) { Copy-Item -LiteralPath (Join-Path $projectRoot $file) -Destination $appFolder }
 foreach ($folder in @('public', 'docs')) { Copy-Item -LiteralPath (Join-Path $projectRoot $folder) -Destination $appFolder -Recurse }
 $runtime = Join-Path $appFolder 'runtime'
@@ -21,7 +21,7 @@ try {
  else { & npm.cmd ci --omit=dev --ignore-scripts --no-audit --no-fund }
  if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed' }
 } finally { Pop-Location }
-$archive = Join-Path $projectRoot ('dist/gspro-tablet-remote-' + $version + '-windows-x64.zip')
+$archive = Join-Path $projectRoot ('dist/baytap-' + $version + '-windows-x64.zip')
 Compress-Archive -LiteralPath $appFolder -DestinationPath $archive -Force
 Get-FileHash -LiteralPath $archive -Algorithm SHA256 | Format-List
 Write-Output ('Portable app: ' + $archive)

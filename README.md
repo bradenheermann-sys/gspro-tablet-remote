@@ -1,8 +1,12 @@
-# GSPro Tablet Remote
+# BayTap
+
+**Your bay. One tap away.**
+
+<img src="public/assets/baytap-192.png" alt="BayTap app icon" width="96" height="96">
 
 A local Wi-Fi controller for GSPro on Windows. Open it in your tablet's browser to aim, change clubs, navigate menus, and type player names without walking back to the PC.
 
-**Version 0.2.0 — preview.** Automated server/browser tests and Windows foreground-protection checks pass. Live testing with GSPro and a physical tablet is still required.
+**Version 0.2.1 — preview.** Automated server/browser tests and Windows foreground-protection checks pass. Live testing with GSPro and a physical tablet is still required.
 
 ## Install on the gaming PC
 
@@ -14,6 +18,8 @@ A local Wi-Fi controller for GSPro on Windows. Open it in your tablet's browser 
 6. Bring GSPro to the foreground and enter a course or practice session. Keep the controller terminal open during play.
 
 The release is an unsigned portable app, not an installer. It does not install itself, start automatically, or add a tray icon. Controls run locally without an account or cloud connection. Ctrl+C in the terminal stops the server.
+
+Optional: double-click `Create BayTap Shortcut.cmd` to add a Windows desktop shortcut with the BayTap icon. On your tablet, supporting browsers use the BayTap name and icon when adding a home-screen shortcut. An existing shortcut may need to be re-added to refresh its cached icon.
 
 ## Controller pages
 
@@ -34,6 +40,7 @@ Buttons report input delivery, not GSPro game state. The controller cannot read 
 - [Roadmap and live testing checklist](docs/ROADMAP.md)
 - [Interface research and recommendations](docs/INTERFACE-RESEARCH.md)
 - [Change history](CHANGELOG.md)
+- [Name, icon files, and design prompt](docs/BRAND.md)
 
 ## Run from source
 

@@ -5,7 +5,7 @@ The host runs on the Windows PC running GSPro. The tablet is a browser client. G
 ## Recommended: portable Windows download
 
 1. On the gaming PC, sign into GitHub with access to this private repository.
-2. Open [Releases](https://github.com/bradenheermann-sys/gspro-tablet-remote/releases) and download `gspro-tablet-remote-0.2.0-windows-x64.zip`, or the latest Windows ZIP asset. Do not choose the automatic source-code ZIP.
+2. Open [Releases](https://github.com/bradenheermann-sys/gspro-tablet-remote/releases) and download `baytap-0.2.1-windows-x64.zip`, or the latest Windows ZIP asset. Do not choose the automatic source-code ZIP.
 3. Extract it to a permanent folder and double-click `start.cmd`. Node.js and production dependencies are included. The app is portable and unsigned; it has no installer or automatic startup.
 4. Allow Node.js on Private networks if Windows Firewall prompts.
 5. The PC setup page opens in your browser. Choose the Wi-Fi/Ethernet network adapter that connects to your tablet. Avoid VirtualBox, VPN, and other virtual adapters.
@@ -14,6 +14,8 @@ The host runs on the Windows PC running GSPro. The tablet is a browser client. G
 8. Bring GSPro to the foreground, enter a course or practice session, and follow the [live checklist](ROADMAP.md#live-testing-checklist).
 
 The work PC's old address and pairing session will not transfer. Stop the work PC controller once using the gaming PC. Keep the gaming PC's controller terminal open; Ctrl+C stops it.
+
+Optional: run `Create BayTap Shortcut.cmd` from the extracted folder to create a desktop shortcut using the custom BayTap icon. Do not move that app folder afterward without recreating the shortcut.
 
 ## Alternative: source installation
 

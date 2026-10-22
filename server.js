@@ -41,10 +41,12 @@ function createController({ bridge, pin = crypto.randomInt(100000, 1000000).toSt
       if (url.pathname.startsWith('/host') || url.pathname === '/api/host') {
         if (!localRequest(req)) return reply(res, 403, { error: 'Open PC setup at localhost on the gaming PC.' });
       }
-      const files = { '/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css', '/host': 'host.html', '/host.js': 'host.js' };
+      const files = { '/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css', '/host': 'host.html', '/host.js': 'host.js', '/app.webmanifest': 'app.webmanifest' };
+      for (const asset of ['baytap-32.png', 'baytap-180.png', 'baytap-192.png', 'baytap-512.png', 'baytap-1024.png', 'baytap.ico']) files['/assets/' + asset] = 'assets/' + asset;
       if (req.method === 'GET' && Object.hasOwn(files, url.pathname)) {
         const file = files[url.pathname];
-        res.writeHead(200, { 'Content-Type': file.endsWith('.html') ? 'text/html; charset=utf-8' : file.endsWith('.js') ? 'text/javascript' : 'text/css', 'Cache-Control': 'no-store' });
+        const type = file.endsWith('.html') ? 'text/html; charset=utf-8' : file.endsWith('.js') ? 'text/javascript' : file.endsWith('.png') ? 'image/png' : file.endsWith('.ico') ? 'image/x-icon' : file.endsWith('.webmanifest') ? 'application/manifest+json' : 'text/css';
+        res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' });
         return res.end(fs.readFileSync(path.join(__dirname, 'public', file)));
       }
       if (req.method === 'GET' && url.pathname === '/api/actions') return reply(res, 200, ACTIONS);
@@ -128,7 +130,7 @@ if (require.main === module) {
   const bridge = new WindowsBridge(); const controller = createController({ bridge });
   const port = Number(process.env.PORT || 8765);
   controller.server.listen(port, '0.0.0.0', () => {
-    console.log(`\nGSPro Tablet Remote — pairing code: ${controller.pin}\nPC setup and QR code: http://localhost:${port}/host\n`);
+    console.log(`\nBayTap — GSPro remote — pairing code: ${controller.pin}\nPC setup and QR code: http://localhost:${port}/host\n`);
     for (const a of lanAddresses(port)) console.log(`${a.name}: ${a.url}`);
     console.log('\nKeep this window open. Ctrl+C stops the controller.');
     if (process.env.GSPRO_OPEN_HOST === '1') {

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 — BayTap identity — 2026-10-21
+
+- Named the controller BayTap, with the tagline “Your bay. One tap away.”
+- Added an original golf-and-touch app icon, browser favicon, Apple touch icon, and web manifest.
+- Applied the identity to the dashboard, PC setup, terminal, documentation, and portable package.
+- Added an optional Windows desktop-shortcut creator using the multi-size ICO.
+- Kept the existing repository URL and saved pairing/layout keys compatible.
+
 ## 0.2.0 — Controller improvements — 2026-10-21
 
 - Added readiness checks, disconnected-state controls, and connection recovery.

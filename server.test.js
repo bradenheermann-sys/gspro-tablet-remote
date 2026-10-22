@@ -18,7 +18,10 @@ async function fixture(t) {
  return { base, post, pair, commands, bridge };
 }
 test('serves the dashboard and documented practice controls', async t => {
- const f = await fixture(t); assert.equal((await fetch(f.base)).status, 200);
+ const f = await fixture(t); const dashboard = await fetch(f.base); assert.equal(dashboard.status, 200); assert.match(await dashboard.text(), /BayTap/);
+ const manifest = await fetch(f.base + '/app.webmanifest'); assert.equal(manifest.headers.get('content-type'), 'application/manifest+json'); assert.equal((await manifest.json()).short_name, 'BayTap');
+ for (const asset of ['baytap-180.png', 'baytap-192.png', 'baytap.ico']) assert.equal((await fetch(f.base + '/assets/' + asset)).status, 200);
+ assert.equal((await fetch(f.base + '/assets/../input.cs')).status, 404);
  const actions = await (await fetch(f.base + '/api/actions')).json();
  assert.deepEqual(actions.mulligan.keys, [17, 77]); assert.deepEqual(actions['go-ball'].keys, [56]); assert.equal(actions['next-hole'].group, 'Practice');
  assert.equal((await fetch(f.base + '/input.cs')).status, 404);

@@ -1,4 +1,5 @@
 @echo off
+title BayTap - GSPro Remote
 cd /d "%~dp0"
 if exist runtime\node.exe (
   set "GSPRO_NODE=runtime\node.exe"

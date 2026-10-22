@@ -23,23 +23,23 @@ jobs:
       - name: Verify extracted portable app
         shell: pwsh
         run: |
-          $asset = (Get-ChildItem -LiteralPath dist -Filter '*.zip').FullName
+          $asset = (Get-ChildItem -LiteralPath dist -Filter 'baytap-*.zip').FullName
           Expand-Archive -LiteralPath $asset -DestinationPath output/portable-check
-          node scripts/verify-package.js output/portable-check/GSPro-Tablet-Remote
+          node scripts/verify-package.js output/portable-check/BayTap
       - uses: actions/upload-artifact@v4
         with:
-          name: gspro-tablet-remote-windows-x64
-          path: dist/*.zip
+          name: baytap-windows-x64
+          path: dist/baytap-*.zip
       - name: Publish draft release for a version tag
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          $asset = (Get-ChildItem -LiteralPath dist -Filter '*.zip').FullName
+          $asset = (Get-ChildItem -LiteralPath dist -Filter 'baytap-*.zip').FullName
           gh release view $env:GITHUB_REF_NAME --json tagName 2>$null
           if ($LASTEXITCODE -ne 0) {
-            gh release create $env:GITHUB_REF_NAME $asset --draft --generate-notes --title "GSPro Tablet Remote $env:GITHUB_REF_NAME"
+            gh release create $env:GITHUB_REF_NAME $asset --draft --generate-notes --title "BayTap $env:GITHUB_REF_NAME"
           }
     permissions:
       contents: write
