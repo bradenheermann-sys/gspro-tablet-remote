@@ -18,7 +18,7 @@ async function main() {
   }
   assert.match(output, /Keep this window open/);
   const base = `http://localhost:${port}`;
-  const host = await (await fetch(base + '/api/host')).json(); assert.match(host.pin, /^\d{6}$/);
+  const host = await (await fetch(base + '/api/host')).json(); assert.equal(host.pin, '1220');
   if (host.addresses.length) {
    const qr = await fetch(base + '/host-qr?url=' + encodeURIComponent(host.addresses[0].url)); assert.equal(qr.status, 200); assert.match(await qr.text(), /<svg/);
   }

@@ -16,7 +16,7 @@ function localRequest(req) {
   return ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) &&
     /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host || '');
 }
-function createController({ bridge, pin = crypto.randomInt(100000, 1000000).toString(), addresses = lanAddresses } = {}) {
+function createController({ bridge, pin = '1220', addresses = lanAddresses } = {}) {
   const sessions = new Set(), attempts = new Map();
   let activeHold = null;
   const reject = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
@@ -74,7 +74,7 @@ function createController({ bridge, pin = crypto.randomInt(100000, 1000000).toSt
         const token = crypto.randomBytes(32).toString('hex'); sessions.add(token); return reply(res, 200, { token });
       }
       const owner = req.headers.authorization?.replace('Bearer ', '');
-      if (!sessions.has(owner)) return reply(res, 401, { error: 'Session expired. Enter the new code shown on your PC.' });
+      if (!sessions.has(owner)) return reply(res, 401, { error: 'Session expired. Reconnect using your pairing PIN.' });
       expireHold();
       if (url.pathname === '/api/unpair') { sessions.delete(owner); await release(owner); return reply(res, 200, { ok: true }); }
       if (url.pathname === '/api/status' || url.pathname === '/api/ping') {

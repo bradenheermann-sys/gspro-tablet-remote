@@ -6,7 +6,7 @@ const { createController } = require('./server');
 async function fixture(t) {
  const commands = [];
  const bridge = { state: 'ready', fail: false, async request(command) { commands.push(command); if (this.fail) throw new Error('Bridge stopped'); return { ok: true, state: this.state }; } };
- const { server } = createController({ bridge, pin: '123456', addresses: () => [{ name: 'Wi-Fi', url: 'http://192.168.1.5:8765' }] });
+ const { server } = createController({ bridge, addresses: () => [{ name: 'Wi-Fi', url: 'http://192.168.1.5:8765' }] });
  await new Promise(r => server.listen(0, '127.0.0.1', r));
  t.after(() => new Promise(r => { server.close(r); server.closeAllConnections(); }));
  const base = `http://127.0.0.1:${server.address().port}`;
@@ -14,7 +14,7 @@ async function fixture(t) {
   const response = await fetch(base + '/api/' + route, { method: 'POST', headers: { Authorization: 'Bearer ' + token, ...headers }, body: JSON.stringify(data) });
   return { status: response.status, data: await response.json() };
  };
- const pair = async () => (await post('pair', { pin: '123456' })).data.token;
+ const pair = async () => (await post('pair', { pin: '1220' })).data.token;
  return { base, post, pair, commands, bridge };
 }
 test('serves the dashboard and documented practice controls', async t => {
@@ -30,13 +30,13 @@ test('requires pairing and rejects foreign browser origins', async t => {
  const f = await fixture(t);
  assert.equal((await f.post('action', { action: 'left' })).status, 401);
  assert.equal((await f.post('pair', { pin: 'wrong' })).status, 401);
- assert.equal((await f.post('pair', { pin: '123456' }, '', { Origin: 'http://other.example' })).status, 403);
+ assert.equal((await f.post('pair', { pin: '1220' }, '', { Origin: 'http://other.example' })).status, 403);
  assert.equal(f.commands.length, 0);
 });
 test('rate limits code guessing', async t => {
  const f = await fixture(t);
  for (let i = 0; i < 10; i++) assert.equal((await f.post('pair', { pin: 'wrong' })).status, 401);
- assert.equal((await f.post('pair', { pin: '123456' })).status, 429);
+ assert.equal((await f.post('pair', { pin: '1220' })).status, 429);
 });
 test('status distinguishes game readiness from bridge availability', async t => {
  const f = await fixture(t), token = await f.pair();
@@ -85,7 +85,7 @@ test('validates pointer bounds, scroll steps, text size, and control characters'
 });
 test('host pairing code requires loopback peer and loopback Host', async t => {
  const f = await fixture(t);
- assert.equal((await (await fetch(f.base + '/api/host')).json()).pin, '123456');
+ assert.equal((await (await fetch(f.base + '/api/host')).json()).pin, '1220');
  for (const resource of ['/host', '/api/host', '/host-qr?url=http://192.168.1.5:8765']) {
   const code = await new Promise((resolve, reject) => {
    http.get(f.base + resource, { headers: { Host: 'remote.example' } }, response => { response.resume(); resolve(response.statusCode); }).on('error', reject);

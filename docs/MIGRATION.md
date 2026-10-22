@@ -40,7 +40,7 @@ Double-click `start.cmd` after dependency installation to launch the server and 
 
 Stop the controller before updating. Extract each new portable release into a fresh folder and launch its `start.cmd`. For a Git clone with no local changes, use `git pull --ff-only`, then `npm ci`.
 
-Every restart creates a new pairing code and invalidates existing sessions. The tablet will ask you to pair again. Favorites are saved in the tablet browser for that PC address. Export them from Favorites before changing PC/address/browser, and import them afterward. The export contains action IDs only, not pairing credentials.
+Every restart invalidates existing sessions. The tablet will ask you to pair again with the same default PIN **1220**. Favorites are saved in the tablet browser for that PC address. Export them from Favorites before changing PC/address/browser, and import them afterward. The export contains action IDs only, not pairing credentials.
 
 Use Add to Home Screen if supported by the tablet browser. A router DHCP reservation can keep the gaming PC address stable. If the address changes, scan the new QR code and update your tablet shortcut.
 
@@ -54,7 +54,7 @@ Use Add to Home Screen if supported by the tablet browser. A router DHCP reserva
 | GSPro not active | Click GSPro on the gaming PC; it will not be focused automatically |
 | Input service unavailable | Restart the controller; check terminal errors and PowerShell availability |
 | Windows blocked input | Run the controller with matching privileges if GSPro is elevated |
-| Pairing expired | Use the code printed after the most recent host restart |
+| Pairing expired | Reconnect with the default PIN **1220** |
 | Trackpad click blocked | Slide the pointer onto GSPro first; clicks outside its window are refused |
 | Practice controls do nothing | These work in On Course Practice; changing tablet pages does not change game modes |
 | Address already in use | Stop another controller instance or choose a different port |

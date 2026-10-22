@@ -8,7 +8,7 @@ const { createController } = require('../server');
 async function main() {
  const commands = [];
  let state = 'ready';
- const { server } = createController({ pin: '123456', bridge: { async request(command) { commands.push(command); return { ok: true, state }; } } });
+ const { server } = createController({ bridge: { async request(command) { commands.push(command); return { ok: true, state }; } } });
  await new Promise(r => server.listen(0, '127.0.0.1', r));
  const base = `http://127.0.0.1:${server.address().port}`;
  let browser;
@@ -17,7 +17,7 @@ async function main() {
   const page = await browser.newPage({ viewport: { width: 1024, height: 900 } });
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto(base);
-  await page.getByLabel('Pairing code').fill('123456');
+  await page.getByLabel('Pairing code').fill('1220');
   await page.getByRole('button', { name: 'Connect tablet' }).click();
   await page.getByText('GSPro ready', { exact: true }).waitFor();
   await page.getByRole('button', { name: 'Heatmap', exact: true }).click();
@@ -75,7 +75,7 @@ async function main() {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(200);
   await page.screenshot({ path: path.join(__dirname, '../output/screenshots/trackpad-phone.png'), fullPage: true });
-  await page.goto(base + '/host'); await page.locator('#host-code').filter({ hasText: '123456' }).waitFor();
+  await page.goto(base + '/host'); await page.locator('#host-code').filter({ hasText: '1220' }).waitFor();
   await page.locator('#qr').evaluate(img => img.decode());
   await page.goto(base + '/?demo=1'); await page.getByText('Demo · No commands reach your PC', { exact: true }).waitFor();
   const count = commands.length;

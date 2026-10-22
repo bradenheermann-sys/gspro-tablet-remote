@@ -10,7 +10,7 @@ flowchart LR
 
 ## Pairing and readiness
 
-The host generates a six-digit code and random browser session tokens at startup. Tokens stay in server memory and tablet localStorage. Unpair removes the server token; restarting invalidates every session. Pairing attempts are rate limited and sessions capped at 64. Request bodies are bounded to 4 KB.
+The host uses the fixed default PIN **1220** and generates random browser session tokens. Tokens stay in server memory and tablet localStorage. Unpair removes the server token; restarting invalidates every session, but the PIN stays the same. Pairing attempts are rate limited and sessions capped at 64. Request bodies are bounded to 4 KB.
 
 The PC setup page at `/host` displays adapter choices, a locally generated QR, and the pairing code. It is accessible only from a loopback peer with a loopback Host header. The QR contains only the selected LAN URL, not credentials. The QR generator uses a local dependency and makes no cloud request.
 

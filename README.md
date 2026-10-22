@@ -14,7 +14,7 @@ A local Wi-Fi controller for GSPro on Windows. Open it in your tablet's browser 
 2. Download the **Windows x64 ZIP asset** (not GitHub's automatic source-code ZIP), then extract it to a permanent folder.
 3. Double-click `start.cmd`. The portable download includes Node.js and dependencies; no separate Node installation is needed.
 4. Allow private-network access if Windows Firewall prompts. The PC setup page opens at `http://localhost:8765/host`.
-5. Choose the PC's Wi-Fi/Ethernet address, scan its QR code on the tablet, and enter the six-digit pairing code shown on the PC.
+5. Choose the PC's Wi-Fi/Ethernet address, scan its QR code on the tablet, and enter the default PIN **1220**.
 6. Bring GSPro to the foreground and enter a course or practice session. Keep the controller terminal open during play.
 
 The release is an unsigned portable app, not an installer. It does not install itself, start automatically, or add a tray icon. Controls run locally without an account or cloud connection. Ctrl+C in the terminal stops the server.
