@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Set the default pairing PIN to **1220**, retained across host restarts.
-- Made all button labels uppercase and brightened dark-button text to white with a heavier weight. Selected lime controls retain dark text for contrast.
+- Made all button labels uppercase with a heavier weight. Matched labels to the heading color (#EDF5EE), including disabled controls, and darkened selected/pressed backgrounds for contrast.
 
 ## 0.2.1 — BayTap identity — 2026-10-21
 
