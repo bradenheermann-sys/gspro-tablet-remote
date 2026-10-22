@@ -37,6 +37,9 @@ jobs:
         shell: pwsh
         run: |
           $asset = (Get-ChildItem -LiteralPath dist -Filter '*.zip').FullName
-          gh release create $env:GITHUB_REF_NAME $asset --draft --generate-notes --title "GSPro Tablet Remote $env:GITHUB_REF_NAME"
+          gh release view $env:GITHUB_REF_NAME --json tagName 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $env:GITHUB_REF_NAME $asset --draft --generate-notes --title "GSPro Tablet Remote $env:GITHUB_REF_NAME"
+          }
     permissions:
       contents: write
