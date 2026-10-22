@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+*.log
+coverage/
+.DS_Store
+Thumbs.db
+# Inline conversation previews are not application source.
+output/

@@ -1,0 +1,10 @@
+const {test,after,before}=require('node:test');
+const assert=require('node:assert/strict');
+const {server}=require('./server');
+let base;
+before(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));base=`http://127.0.0.1:${server.address().port}`;});
+after(()=>new Promise(r=>server.close(r)));
+test('serves tablet UI and shortcut list',async()=>{assert.equal((await fetch(base)).status,200);const actions=await (await fetch(base+'/api/actions')).json();assert.deepEqual(actions.mulligan.keys,[17,77]);});
+test('requires pairing for keyboard commands',async()=>{const r=await fetch(base+'/api/action',{method:'POST',body:JSON.stringify({action:'left'})});assert.equal(r.status,401);});
+test('rejects incorrect codes and foreign origins',async()=>{assert.equal((await fetch(base+'/api/pair',{method:'POST',body:'{"pin":"wrong"}'})).status,401);assert.equal((await fetch(base+'/api/pair',{method:'POST',headers:{Origin:'http://other.example'},body:'{}'})).status,403);});
+test('rejects malformed bodies and missing files',async()=>{assert.equal((await fetch(base+'/api/pair',{method:'POST',body:'{' })).status,400);assert.equal((await fetch(base+'/keyboard.ps1')).status,404);});
