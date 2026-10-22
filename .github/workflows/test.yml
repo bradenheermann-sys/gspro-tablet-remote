@@ -12,6 +12,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --test
       - run: node --check server.js
       - run: node --check public/app.js
+      - run: node --check public/host.js
+      - run: npx playwright install chromium
+      - run: npm run test:ui

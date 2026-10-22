@@ -1,35 +1,70 @@
 # GSPro Tablet Remote
 
-A local Wi-Fi controller for GSPro on Windows. Works in Safari on an iPad or Chrome on an Android tablet. Node.js 22 or newer is required on the PC. No npm packages or tablet installation are required.
+A local Wi-Fi controller for GSPro on Windows. Open it in your tablet's browser to aim, change clubs, navigate menus, and type player names without walking back to the PC.
 
-**Status: initial prototype.** Server tests pass and the Windows input bridge has been checked for compilation and foreground-window protection. End-to-end control with GSPro and a physical tablet still needs validation.
+**Version 0.2.0 — preview.** Automated server/browser tests and Windows foreground-protection checks pass. Live testing with GSPro and a physical tablet is still required.
 
-## Project documentation
+## Install on the gaming PC
 
-- [Move to the gaming PC](docs/MIGRATION.md)
-- [Architecture and controls](docs/ARCHITECTURE.md)
+1. Sign into GitHub and open this repository's [Releases](https://github.com/bradenheermann-sys/gspro-tablet-remote/releases).
+2. Download the **Windows x64 ZIP asset** (not GitHub's automatic source-code ZIP), then extract it to a permanent folder.
+3. Double-click `start.cmd`. The portable download includes Node.js and dependencies; no separate Node installation is needed.
+4. Allow private-network access if Windows Firewall prompts. The PC setup page opens at `http://localhost:8765/host`.
+5. Choose the PC's Wi-Fi/Ethernet address, scan its QR code on the tablet, and enter the six-digit pairing code shown on the PC.
+6. Bring GSPro to the foreground and enter a course or practice session. Keep the controller terminal open during play.
+
+The release is an unsigned portable app, not an installer. It does not install itself, start automatically, or add a tray icon. Controls run locally without an account or cloud connection. Ctrl+C in the terminal stops the server.
+
+## Controller pages
+
+- **Play:** aiming, clubs, tee placement, green views, scorecard, fast forward, and confirmed mulligan.
+- **Practice:** on-course-practice navigation and shot setup. Selecting this page does not change GSPro's mode.
+- **More:** camera, grid details, map, and display shortcuts.
+- **Trackpad:** movement, tap/click, right-click, scrolling, held drag, and deliberate text entry. Watch the PC screen; the tablet does not stream it.
+- **Favorites:** select and reorder actions, then export/import a layout to another tablet.
+
+Readiness distinguishes GSPro ready, not active, not running, unavailable input service, and lost PC connection. Controls disable when not ready. Holds expire automatically if renewal stops and release when foreground changes. Unpair revokes that tablet's server session. Commands are never replayed after a disconnection.
+
+Buttons report input delivery, not GSPro game state. The controller cannot read the current club, aim point, hole, or whether a view toggle is enabled. Mulligan must be enabled in GSPro. Check Tab in your installed version to confirm shortcuts.
+
+## Documentation
+
+- [Gaming-PC migration and troubleshooting](docs/MIGRATION.md)
+- [Architecture, controls, and input limits](docs/ARCHITECTURE.md)
 - [Roadmap and live testing checklist](docs/ROADMAP.md)
-- [Controller research and recommended improvements](docs/INTERFACE-RESEARCH.md)
+- [Interface research and recommendations](docs/INTERFACE-RESEARCH.md)
 - [Change history](CHANGELOG.md)
 
-## Start playing
+## Run from source
 
-1. On the GSPro PC, double-click `start.cmd` (or run `npm start` in this folder).
-2. If Windows Firewall prompts, allow Node.js on **Private networks**. The PC network profile must be Private. Do not enable router port forwarding.
-3. On the tablet, connect to the same Wi-Fi and open the `http://…:8765` address printed by the server.
-4. Enter the six-digit pairing code printed on the PC.
-5. Bring GSPro to the foreground on the PC and enter a course or practice session. Tap the tablet buttons to control it.
+Requires Windows and Node.js 22 or newer:
 
-Hold aim arrows or Fast forward for repeated input. Mulligan asks for confirmation and requires mulligans to be enabled in your round. Buttons send commands; they do not display GSPro's current state. Use the tablet browser's Add to Home Screen feature for a convenient shortcut.
+```powershell
+npm ci
+npm start
+```
 
-Keep the server window open. Ctrl+C stops it. Pairing codes and sessions reset whenever the server restarts. If several addresses appear, use the PC's Wi-Fi or Ethernet address accessible from your tablet. Guest Wi-Fi/client isolation may prevent devices from communicating. If the page does not load, check the firewall and network settings. Use `PORT=...` through your shell environment to change the default port.
+The source ZIP does not bundle Node or dependencies. `npm ci` installs the QR generator and development test tools. Start via `start.cmd` to open the PC setup page automatically, or run `node server.js` and open the printed address manually. To change the port, set `$env:PORT = '8766'` before starting.
 
-The controller checks that the foreground process is named `GSPro` before injecting keys with Windows SendInput. If GSPro runs as administrator, the controller needs matching privileges. It never automatically switches windows. This must run on the interactive Windows desktop where GSPro is running.
+## Tests and packaging
 
-Pairing is intended for a trusted home network. Local HTTP traffic is not encrypted. Do not expose this service to the internet. The app has no cloud dependency or telemetry.
+```powershell
+npm test
+npx playwright install chromium
+npm run test:ui
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1
+```
 
-## Development
+Server tests use a fake input bridge. The Windows bridge test checks real readiness and blocked commands only when GSPro is not active; it never intentionally controls a running game. Browser tests use fake input and cover responsive layouts, pairing, holds, readiness, connection recovery, favorites, trackpad/text, demo mode, and QR display. Screenshots are written to ignored `output/screenshots/`.
 
-Run `node --test` (or `npm test`) to check HTTP pairing and command validation. Run `node server.js` (or `npm start`) to start the controller. No dependency installation is needed. `shortcuts.js` defines the allowed buttons and Windows virtual key codes. `keyboard.ps1` is the persistent Windows input bridge. The browser only sends allowlisted action identifiers.
+The Windows download workflow can build a portable ZIP; version tags also prepare a draft GitHub release. GitHub Actions runs the server and browser tests. Packaging bundles the active Node runtime, its license, production dependencies, and app sources.
 
-Shortcut reference: [GSPro Knowledge Base](https://gspro.gitbook.io/gspro-knowledge-base/in-game-information/keyboard-shortcuts). Press Tab in GSPro to compare shortcuts with your installed version. Unofficial project; not affiliated with GSPro.
+## Network and Windows requirements
+
+Use a trusted home LAN. HTTP is not encrypted; do not expose the port to the internet. Guest Wi-Fi/client isolation may prevent connection. The local-only PC setup endpoint requires loopback access and does not expose the pairing code to LAN clients.
+
+GSPro must be active on the same interactive Windows desktop. If GSPro is elevated, the controller needs matching privileges. Input never automatically switches focus. Mouse clicks are restricted to GSPro's window, and movement is bounded to its client area.
+
+Browser fullscreen and Add to Home Screen support varies by tablet. Wake lock and offline installation are not provided. Windows ARM64 and macOS are not targets for the bundled x64 release.
+
+Reference: [GSPro keyboard shortcuts](https://gspro.gitbook.io/gspro-knowledge-base/in-game-information/keyboard-shortcuts). Unofficial project; not affiliated with GSPro.

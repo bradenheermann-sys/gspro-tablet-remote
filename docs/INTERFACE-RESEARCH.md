@@ -53,4 +53,4 @@ Validate live input and holds → readiness/reconnection → Play/Practice layou
 
 [Official keyboard shortcuts](https://gspro.gitbook.io/gspro-knowledge-base/in-game-information/keyboard-shortcuts) documents the mappings, hold-to-fast-forward behavior, and on-course-practice limitations. Check Tab within the installed version as part of live testing.
 
-These proposals have not been implemented by this research change.
+Implementation update: version 0.2.0 adds readiness/recovery, leased holds, page layouts, missing shortcuts, QR setup, a portable download, trackpad/text, and saved favorites. See the [current roadmap](ROADMAP.md) for automated coverage and remaining live checks. Startup/tray integration, additional aim tuning, and macros remain deferred.

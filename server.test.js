@@ -1,10 +1,101 @@
-const {test,after,before}=require('node:test');
-const assert=require('node:assert/strict');
-const {server}=require('./server');
-let base;
-before(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));base=`http://127.0.0.1:${server.address().port}`;});
-after(()=>new Promise(r=>server.close(r)));
-test('serves tablet UI and shortcut list',async()=>{assert.equal((await fetch(base)).status,200);const actions=await (await fetch(base+'/api/actions')).json();assert.deepEqual(actions.mulligan.keys,[17,77]);});
-test('requires pairing for keyboard commands',async()=>{const r=await fetch(base+'/api/action',{method:'POST',body:JSON.stringify({action:'left'})});assert.equal(r.status,401);});
-test('rejects incorrect codes and foreign origins',async()=>{assert.equal((await fetch(base+'/api/pair',{method:'POST',body:'{"pin":"wrong"}'})).status,401);assert.equal((await fetch(base+'/api/pair',{method:'POST',headers:{Origin:'http://other.example'},body:'{}'})).status,403);});
-test('rejects malformed bodies and missing files',async()=>{assert.equal((await fetch(base+'/api/pair',{method:'POST',body:'{' })).status,400);assert.equal((await fetch(base+'/keyboard.ps1')).status,404);});
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const { createController } = require('./server');
+
+async function fixture(t) {
+ const commands = [];
+ const bridge = { state: 'ready', fail: false, async request(command) { commands.push(command); if (this.fail) throw new Error('Bridge stopped'); return { ok: true, state: this.state }; } };
+ const { server } = createController({ bridge, pin: '123456', addresses: () => [{ name: 'Wi-Fi', url: 'http://192.168.1.5:8765' }] });
+ await new Promise(r => server.listen(0, '127.0.0.1', r));
+ t.after(() => new Promise(r => { server.close(r); server.closeAllConnections(); }));
+ const base = `http://127.0.0.1:${server.address().port}`;
+ const post = async (route, data = {}, token = '', headers = {}) => {
+  const response = await fetch(base + '/api/' + route, { method: 'POST', headers: { Authorization: 'Bearer ' + token, ...headers }, body: JSON.stringify(data) });
+  return { status: response.status, data: await response.json() };
+ };
+ const pair = async () => (await post('pair', { pin: '123456' })).data.token;
+ return { base, post, pair, commands, bridge };
+}
+test('serves the dashboard and documented practice controls', async t => {
+ const f = await fixture(t); assert.equal((await fetch(f.base)).status, 200);
+ const actions = await (await fetch(f.base + '/api/actions')).json();
+ assert.deepEqual(actions.mulligan.keys, [17, 77]); assert.deepEqual(actions['go-ball'].keys, [56]); assert.equal(actions['next-hole'].group, 'Practice');
+ assert.equal((await fetch(f.base + '/input.cs')).status, 404);
+});
+test('requires pairing and rejects foreign browser origins', async t => {
+ const f = await fixture(t);
+ assert.equal((await f.post('action', { action: 'left' })).status, 401);
+ assert.equal((await f.post('pair', { pin: 'wrong' })).status, 401);
+ assert.equal((await f.post('pair', { pin: '123456' }, '', { Origin: 'http://other.example' })).status, 403);
+ assert.equal(f.commands.length, 0);
+});
+test('rate limits code guessing', async t => {
+ const f = await fixture(t);
+ for (let i = 0; i < 10; i++) assert.equal((await f.post('pair', { pin: 'wrong' })).status, 401);
+ assert.equal((await f.post('pair', { pin: '123456' })).status, 429);
+});
+test('status distinguishes game readiness from bridge availability', async t => {
+ const f = await fixture(t), token = await f.pair();
+ for (const state of ['ready', 'not-active', 'not-running']) { f.bridge.state = state; assert.equal((await f.post('status', {}, token)).data.state, state); }
+ f.bridge.fail = true; assert.equal((await f.post('status', {}, token)).data.state, 'bridge-unavailable');
+});
+test('allows known shortcuts, refuses unknown and inherited actions', async t => {
+ const f = await fixture(t), token = await f.pair();
+ assert.equal((await f.post('action', { action: 'mulligan' }, token)).status, 200);
+ assert.deepEqual(f.commands[0], { op: 'tap', keys: [17, 77] });
+ for (const action of ['unknown', '__proto__', 'constructor']) assert.equal((await f.post('action', { action }, token)).status, 400);
+ assert.equal(f.commands.length, 1);
+});
+test('hold leases cannot be renewed after release or by another tablet', async t => {
+ const f = await fixture(t), token = await f.pair(), other = await f.pair(); const id = 'test-hold-123456789';
+ assert.equal((await f.post('hold', { id, action: 'fast', phase: 'start' }, token)).status, 200);
+ assert.equal((await f.post('hold', { id, phase: 'renew' }, other)).status, 409);
+ assert.equal((await f.post('action', { action: 'left' }, other)).status, 409);
+ assert.equal((await f.post('hold', { id, phase: 'renew' }, token)).status, 200);
+ assert.equal((await f.post('hold', { id, phase: 'stop' }, token)).status, 200);
+ assert.equal((await f.post('hold', { id, phase: 'renew' }, token)).status, 409);
+ assert.deepEqual(f.commands.map(c => c.op), ['hold', 'renew', 'release']);
+});
+test('hold expires without receiving a stop request', async t => {
+ const f = await fixture(t), token = await f.pair(), id = 'expiry-hold-12345678';
+ await f.post('hold', { id, action: 'fast', phase: 'start' }, token);
+ await new Promise(r => setTimeout(r, 700));
+ assert.equal((await f.post('hold', { id, phase: 'renew' }, token)).status, 409);
+ assert.equal((await f.post('hold', { id: 'new-hold-123456789', action: 'left', phase: 'start' }, token)).status, 200);
+});
+test('unpair revokes the token and releases its held input', async t => {
+ const f = await fixture(t), token = await f.pair();
+ await f.post('hold', { id: 'unpair-hold-12345678', action: 'drag', phase: 'start' }, token);
+ assert.equal((await f.post('unpair', {}, token)).status, 200);
+ assert.equal(f.commands.at(-1).op, 'release');
+ assert.equal((await f.post('status', {}, token)).status, 401);
+});
+test('validates pointer bounds, scroll steps, text size, and control characters', async t => {
+ const f = await fixture(t), token = await f.pair();
+ for (const data of [{ kind: 'move', dx: 201, dy: 0 }, { kind: 'move', dx: 0.5, dy: 0 }, { kind: 'scroll', delta: 999 }, { kind: 'shell' }]) assert.equal((await f.post('pointer', data, token)).status, 400);
+ for (const text of ['', 'x'.repeat(121), 'test\n', '\u0000']) assert.equal((await f.post('text', { text }, token)).status, 400);
+ assert.equal(f.commands.length, 0);
+ await f.post('pointer', { kind: 'move', dx: -200, dy: 12 }, token);
+ await f.post('text', { text: 'Player ⛳' }, token);
+ assert.deepEqual(f.commands, [{ op: 'pointer', kind: 'move', dx: -200, dy: 12 }, { op: 'text', text: 'Player ⛳' }]);
+});
+test('host pairing code requires loopback peer and loopback Host', async t => {
+ const f = await fixture(t);
+ assert.equal((await (await fetch(f.base + '/api/host')).json()).pin, '123456');
+ for (const resource of ['/host', '/api/host', '/host-qr?url=http://192.168.1.5:8765']) {
+  const code = await new Promise((resolve, reject) => {
+   http.get(f.base + resource, { headers: { Host: 'remote.example' } }, response => { response.resume(); resolve(response.statusCode); }).on('error', reject);
+  });
+  assert.equal(code, 403);
+ }
+ const qr = await fetch(f.base + '/host-qr?url=' + encodeURIComponent('http://192.168.1.5:8765'));
+ assert.equal(qr.status, 200); assert.match(await qr.text(), /<svg/);
+ assert.equal((await fetch(f.base + '/host-qr?url=http://unlisted.example')).status, 400);
+});
+test('rejects malformed and oversized bodies without sending input', async t => {
+ const f = await fixture(t);
+ for (const body of ['{', 'null', '[]']) assert.equal((await fetch(f.base + '/api/pair', { method: 'POST', body })).status, 400);
+ assert.equal((await fetch(f.base + '/api/pair', { method: 'POST', body: 'x'.repeat(4097) })).status, 413);
+ assert.equal(f.commands.length, 0);
+});

@@ -7,3 +7,4 @@ coverage/
 Thumbs.db
 # Inline conversation previews are not application source.
 output/
+dist/

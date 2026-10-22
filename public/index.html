@@ -1,5 +1,30 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10261f"><title>GSPro Remote</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
-<body><header><div><small>YOUR SIM. WITHIN REACH.</small><h1>GSPro <span>Remote</span></h1></div><button id="fullscreen" class="quiet">Full screen</button></header>
-<main><section id="pairing"><div class="eyebrow">CONNECT TO YOUR BAY</div><h2>Ready when you are.</h2><p>Enter the six-digit code shown on your PC.</p><form id="pair-form"><input id="code" aria-label="Pairing code" placeholder="000000" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off"><button class="primary">Connect tablet →</button></form><p class="hint">Same Wi-Fi. Keep the controller running on your PC.</p></section>
-<div id="controller" hidden><div class="status"><span id="connection">Connecting…</span><button id="disconnect" class="quiet">Unpair</button></div><div class="layout"><section class="aim-section"><div class="eyebrow">FIND YOUR LINE</div><h2>Aim with confidence.</h2><div id="aim" class="aim-pad"></div><p class="hint">Hold an arrow for continuous adjustment.</p></section><div id="groups"></div></div></div><p id="message" role="status" aria-live="polite"></p></main><footer>GSPro must be the active window on your PC · Unofficial companion</footer></body></html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10261f"><title>GSPro Remote</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body>
+ <header><div><small>YOUR SIM. WITHIN REACH.</small><h1>GSPro <span>Remote</span></h1></div><button id="fullscreen" class="quiet">Full screen</button></header>
+ <main>
+  <section id="pairing"><div class="eyebrow">CONNECT TO YOUR BAY</div><h2>Ready when you are.</h2><p>Scan the QR code on your PC, then enter its six-digit pairing code.</p><form id="pair-form"><input id="code" aria-label="Pairing code" placeholder="000000" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off"><button id="pair-button" class="primary">Connect tablet →</button></form><p class="hint">Same Wi-Fi. Open <strong>PC setup</strong> from the controller launcher to see your code.</p><button id="try-demo" class="quiet">Explore a demo</button></section>
+  <div id="controller" hidden>
+   <div class="status"><div><strong id="connection" role="status">Connecting…</strong><div id="readiness" class="hint">Checking GSPro on your PC.</div></div><button id="disconnect" class="quiet">Unpair</button></div>
+   <nav id="tabs" aria-label="Controller pages">
+    <button data-page="Play" aria-pressed="true">Play</button><button data-page="Practice" aria-pressed="false">Practice</button><button data-page="More" aria-pressed="false">More</button><button data-page="Trackpad" aria-pressed="false">Trackpad</button><button data-page="Favorites" aria-pressed="false">Favorites</button>
+   </nav>
+   <div id="golf-layout" class="layout">
+    <section class="aim-section"><div class="eyebrow">FIND YOUR LINE</div><h2>Aim with confidence.</h2><div id="aim" class="aim-pad"></div><p class="hint">Tap for a nudge. Hold for continuous adjustment.</p></section>
+    <div><p id="page-note" class="hint"></p><div id="groups"></div></div>
+   </div>
+   <section id="trackpad-page" hidden>
+    <div class="eyebrow">MENUS &amp; PLAYER SETUP</div><h2>A little less walking.</h2>
+    <p class="hint">Move the pointer on the PC screen. Tap the pad to click. Hold Drag with one finger while moving with another.</p>
+    <div id="trackpad" role="group" aria-label="GSPro trackpad"><span>Slide to move · Tap to click</span></div>
+    <div class="pointer-buttons"><button data-pointer="click" data-input>Left click</button><button data-pointer="right" data-input>Right click</button><button id="drag" data-input>Hold to drag</button><button data-scroll="120" data-input>Scroll up</button><button data-scroll="-120" data-input>Scroll down</button></div>
+    <form id="text-form"><label for="text-entry">Type into the selected GSPro text field</label><div class="text-row"><input id="text-entry" placeholder="Player name…" maxlength="120" autocomplete="off"><button data-input class="primary">Send text</button></div></form>
+    <div id="keyboard-buttons" class="pointer-buttons"></div>
+   </section>
+   <details id="favorite-settings"><summary>Customize favorites</summary><p class="hint">Choose controls, then use ↑ and ↓ to arrange them. This layout is saved on this tablet.</p><div id="favorite-choices"></div><div class="settings-actions"><button id="export" class="quiet">Export layout</button><button id="import-button" class="quiet">Import layout</button><input type="file" id="import" accept="application/json,.json" hidden><button id="reset-layout" class="quiet">Reset favorites</button></div></details>
+  </div>
+  <p id="message" role="status" aria-live="polite"></p>
+ </main>
+ <footer>GSPro must be active on your PC · Unofficial companion · <a href="/?demo=1">Try demo</a></footer>
+</body></html>
