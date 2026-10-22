@@ -9,6 +9,7 @@ A local Wi-Fi controller for GSPro on Windows. Works in Safari on an iPad or Chr
 - [Move to the gaming PC](docs/MIGRATION.md)
 - [Architecture and controls](docs/ARCHITECTURE.md)
 - [Roadmap and live testing checklist](docs/ROADMAP.md)
+- [Controller research and recommended improvements](docs/INTERFACE-RESEARCH.md)
 - [Change history](CHANGELOG.md)
 
 ## Start playing

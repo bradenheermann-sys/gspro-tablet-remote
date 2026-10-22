@@ -26,6 +26,8 @@
 
 These are candidates, not completed features or delivery commitments.
 
+See [controller research](INTERFACE-RESEARCH.md) for comparisons, sources, priorities, and implementation constraints. Recommended next steps are game-readiness feedback and hold validation, followed by Play/Practice layouts, missing shortcuts, QR connection, and a packaged host. Trackpad/text entry and saved presets follow core validation.
+
 - Standalone Windows executable to simplify installation.
 - Optional startup with Windows and a tray icon.
 - Friendlier connection setup and stable tablet shortcut.
