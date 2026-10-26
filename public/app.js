@@ -90,12 +90,15 @@ function group(title, ids) {
  const section = document.createElement('section'); section.className = 'group';
  const h = document.createElement('h3'); h.textContent = title;
  const controls = document.createElement('div'); controls.className = 'buttons';
- ids.forEach(id => { if (actions[id]) controls.append(button(id)); }); section.append(h, controls); $('groups').append(section);
+ ids.forEach(id => { if (actions[id]) controls.append(button(id)); });
+ section.style.setProperty('--rows', Math.max(1, Math.ceil(controls.childElementCount / 3)));
+ section.append(h, controls); $('groups').append(section);
 }
 function renderPage() {
  stopHold(); cancelPointer(); $('groups').replaceChildren();
  $('golf-layout').hidden = page === 'Trackpad'; $('trackpad-page').hidden = page !== 'Trackpad';
  $('favorite-settings').hidden = page !== 'Favorites';
+ $('download-icon').hidden = page !== 'Favorites';
  document.querySelectorAll('[data-page]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.page === page)));
  $('page-note').textContent = page === 'Practice' ? 'On-course practice only. Selecting this page does not change GSPro’s mode.' : page === 'Favorites' ? 'Your most-used controls, in your order.' : '';
  if (page === 'Play') {

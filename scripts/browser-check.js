@@ -65,12 +65,38 @@ async function main() {
   await page.waitForTimeout(200);
   fs.mkdirSync(path.join(__dirname, '../output/screenshots'), { recursive: true });
   await page.screenshot({ path: path.join(__dirname, '../output/screenshots/play-tablet.png'), fullPage: true });
+  await page.locator('#favorite-settings').evaluate(el => { el.open = false; });
   for (const width of [320, 390, 768, 1024]) {
    await page.setViewportSize({ width, height: 900 });
    for (const name of ['Play', 'Practice', 'More', 'Favorites', 'Trackpad']) {
     await page.getByRole('button', { name, exact: true }).click();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${name} overflows at ${width}px`);
    }
+  }
+  // A normal controller page must fit without hiding any overflowing content.
+  for (const [width, height] of [[320, 900], [390, 844], [600, 960], [768, 1024], [1024, 768], [1280, 720], [1024, 600]]) {
+   await page.setViewportSize({ width, height });
+   for (const name of ['Play', 'Practice', 'More', 'Favorites', 'Trackpad']) {
+    await page.getByRole('button', { name, exact: true }).click();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), true, `${name} needs vertical scrolling at ${width}×${height}`);
+    const footer = await page.locator('footer').boundingBox();
+    assert.ok(Math.abs(footer.y + footer.height - height) <= 1, `${name} does not fill the window at ${width}×${height}`);
+    for (const control of await page.locator('#controller button:visible').all()) {
+     const bounds = await control.boundingBox();
+     assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= height, `${name} has an off-screen control at ${width}×${height}`);
+     assert.ok(bounds.height >= 44, `${name} has a small touch target at ${width}×${height}`);
+    }
+   }
+  }
+  // Resizing the same page should give the extra space to its controls.
+  for (const name of ['Play', 'Trackpad']) {
+   await page.getByRole('button', { name, exact: true }).click();
+   const target = page.locator(name === 'Play' ? '#groups button' : '#trackpad').first();
+   await page.setViewportSize({ width: 1024, height: 768 });
+   const shorter = await target.boundingBox();
+   await page.setViewportSize({ width: 1024, height: 1024 });
+   const taller = await target.boundingBox();
+   assert.ok(taller.height > shorter.height + 20, `${name} does not grow when the window gets taller`);
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(200);
@@ -83,7 +109,7 @@ async function main() {
   await page.getByText('Heatmap · Demo', { exact: true }).waitFor();
   assert.equal(commands.length, count, 'Demo must not inject commands');
   assert.deepEqual(errors, []);
-  console.log('Browser checks passed: pairing, holds, readiness, layouts, favorites import, pointer/text, QR, demo, and 320–1024px overflow.');
+  console.log('Browser checks passed: pairing, holds, readiness, favorites import, pointer/text, QR, demo, horizontal overflow, and seven screen sizes without vertical scrolling.');
  } finally {
   if (browser) await browser.close();
   await new Promise(r => { server.close(r); server.closeAllConnections(); });
