@@ -8,3 +8,5 @@ Thumbs.db
 # Inline conversation previews are not application source.
 output/
 dist/
+software-paths.json
+software-paths.json.tmp

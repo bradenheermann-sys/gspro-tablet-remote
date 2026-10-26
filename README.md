@@ -23,6 +23,12 @@ Optional: double-click `Create BayTap Shortcut.cmd` to add a Windows desktop sho
 
 ## Controller pages
 
+The top row opens **Uneekor Launcher**, **Third-party Connector**, **Uneekor VIEW**, and **GSPro** on the gaming PC, even when GSPro is not running or active. BayTap must already be running and the tablet must be paired. These buttons request a Windows launch; they do not verify that the EYE XO has connected or change Uneekor licenses.
+
+BayTap detects common program locations and Start Menu/desktop shortcuts. To set or change paths, open `http://localhost:8765/host` on the gaming PC, then use **Launch your simulator software**. Select an existing local `.exe` or `.lnk` path (Windows **Copy as path** works), save, and refresh the tablet. For the connector, use Uneekor’s generated Third-party Connector shortcut after launching GSPro once from Uneekor Launcher. Use VIEW as an alternative when you want its analysis interface; you do not need to open every program separately. Configure GSPro auto-launch in Uneekor Launcher if you want its connector shortcut to start both.
+
+Machine-specific paths are stored in `software-paths.json`, excluded from Git and portable builds. Only the local PC setup page can change them; paired tablets can request only the four known program IDs. BayTap does not install software or bypass any license checks. Repeated launch requests for the same program are blocked for 15 seconds.
+
 - **Play:** aiming, clubs, tee placement, green views, scorecard, fast forward, and confirmed mulligan.
 - **Practice:** on-course-practice navigation and shot setup. Selecting this page does not change GSPro's mode.
 - **More:** camera, grid details, map, and display shortcuts.

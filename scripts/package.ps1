@@ -5,7 +5,7 @@ $version = (Get-Content (Join-Path $projectRoot 'package.json') -Raw | ConvertFr
 $stage = Join-Path $projectRoot ('dist/build-' + [guid]::NewGuid().ToString('N'))
 $appFolder = Join-Path $stage 'BayTap'
 New-Item -ItemType Directory -Path $appFolder -Force | Out-Null
-$files = @('server.js', 'bridge.js', 'shortcuts.js', 'keyboard.ps1', 'input.cs', 'start.cmd', 'create-shortcut.ps1', 'Create BayTap Shortcut.cmd', 'package.json', 'package-lock.json', 'README.md', 'CHANGELOG.md')
+$files = @('server.js', 'software-launcher.js', 'bridge.js', 'shortcuts.js', 'keyboard.ps1', 'input.cs', 'start.cmd', 'create-shortcut.ps1', 'Create BayTap Shortcut.cmd', 'package.json', 'package-lock.json', 'README.md', 'CHANGELOG.md')
 foreach ($file in $files) { Copy-Item -LiteralPath (Join-Path $projectRoot $file) -Destination $appFolder }
 foreach ($folder in @('public', 'docs')) { Copy-Item -LiteralPath (Join-Path $projectRoot $folder) -Destination $appFolder -Recurse }
 $runtime = Join-Path $appFolder 'runtime'

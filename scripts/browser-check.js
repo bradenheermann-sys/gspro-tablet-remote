@@ -7,8 +7,14 @@ const { createController } = require('../server');
 
 async function main() {
  const commands = [];
+ const launches = [];
+ const software = {
+  list: includePaths => ['uneekor', 'connector', 'view', 'gspro'].map(id => ({ id, label: id, available: true, ...(includePaths ? { path: '' } : {}) })),
+  async launch(id) { launches.push(id); return { ok: true, label: id }; },
+  configure() { return this.list(true); }
+ };
  let state = 'ready';
- const { server } = createController({ bridge: { async request(command) { commands.push(command); return { ok: true, state }; } } });
+ const { server } = createController({ software, bridge: { async request(command) { commands.push(command); return { ok: true, state }; } } });
  await new Promise(r => server.listen(0, '127.0.0.1', r));
  const base = `http://127.0.0.1:${server.address().port}`;
  let browser;
@@ -36,6 +42,9 @@ async function main() {
   assert.deepEqual(commands.slice(beforeEarly).filter(c => ['hold', 'renew', 'release'].includes(c.op)).map(c => c.op), ['hold', 'release']);
   state = 'not-active'; await page.getByText('GSPro is not active', { exact: true }).waitFor();
   assert.equal(await fast.isDisabled(), true);
+  await page.getByRole('button', { name: 'Launch GSPro', exact: true }).click();
+  await page.getByText('gspro launch requested. Check the PC screen.', { exact: true }).waitFor();
+  assert.deepEqual(launches, ['gspro'], 'Launch buttons must work while game input is disabled');
   state = 'ready'; await page.getByText('GSPro ready', { exact: true }).waitFor();
   await page.route('**/api/status', route => route.abort());
   await page.getByText('Reconnecting to your PC…', { exact: true }).waitFor();
@@ -102,9 +111,15 @@ async function main() {
   await page.waitForTimeout(200);
   await page.screenshot({ path: path.join(__dirname, '../output/screenshots/trackpad-phone.png'), fullPage: true });
   await page.goto(base + '/host'); await page.locator('#host-code').filter({ hasText: '1220' }).waitFor();
+  assert.equal(await page.locator('#software-paths input').count(), 4);
+  await page.getByRole('button', { name: 'Save launch buttons', exact: true }).click();
+  await page.getByText('Launch buttons saved. Refresh BayTap on the tablet.', { exact: true }).waitFor();
   await page.locator('#qr').evaluate(img => img.decode());
   await page.goto(base + '/?demo=1'); await page.getByText('Demo · No commands reach your PC', { exact: true }).waitFor();
   const count = commands.length;
+  await page.getByRole('button', { name: 'Launch GSPro', exact: true }).click();
+  await page.getByText('Launch GSPro · Demo', { exact: true }).waitFor();
+  assert.deepEqual(launches, ['gspro'], 'Demo must not launch PC programs');
   await page.getByRole('button', { name: 'Heatmap', exact: true }).click();
   await page.getByText('Heatmap · Demo', { exact: true }).waitFor();
   assert.equal(commands.length, count, 'Demo must not inject commands');

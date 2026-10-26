@@ -15,6 +15,28 @@ const descriptions = {
 };
 function message(text) { $('message').textContent = text; }
 function paired(value) { $('pairing').hidden = value; $('controller').hidden = !value; }
+async function loadSoftware() {
+ if (demo) return;
+ try {
+  const result = await api('software');
+  for (const app of result.software) {
+   const button = document.querySelector(`[data-launch="${app.id}"]`);
+   button.dataset.available = String(app.available);
+   button.title = app.available ? `Open ${app.label} on the gaming PC` : 'Set the program path in PC setup on the gaming PC';
+  }
+ } catch (e) { message(e.message); }
+}
+document.querySelectorAll('[data-launch]').forEach(button => {
+ button.onclick = async () => {
+  if (demo) { message(button.textContent + ' · Demo'); return; }
+  if (button.dataset.available === 'false') { message(`Set this program’s path at localhost:${location.port || '8765'}/host on the gaming PC.`); return; }
+  stopHold(); cancelPointer();
+  button.disabled = true;
+  try { const result = await api('launch', { program: button.dataset.launch }); message(result.label + ' launch requested. Check the PC screen.'); }
+  catch (e) { message(e.message); }
+  finally { button.disabled = false; }
+ };
+});
 function status(state) {
  ready = state === 'ready';
  const labels = descriptions[state] || descriptions['bridge-unavailable'];
@@ -98,6 +120,7 @@ function renderPage() {
  stopHold(); cancelPointer(); $('groups').replaceChildren();
  $('golf-layout').hidden = page === 'Trackpad'; $('trackpad-page').hidden = page !== 'Trackpad';
  $('favorite-settings').hidden = page !== 'Favorites';
+ $('favorite-tools').hidden = page !== 'Favorites';
  $('download-icon').hidden = page !== 'Favorites';
  document.querySelectorAll('[data-page]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.page === page)));
  $('page-note').textContent = page === 'Practice' ? 'On-course practice only. Selecting this page does not change GSPro’s mode.' : page === 'Favorites' ? 'Your most-used controls, in your order.' : '';
@@ -133,7 +156,7 @@ function renderSettings() {
 document.querySelectorAll('[data-page]').forEach(b => b.onclick = () => { page = b.dataset.page; renderPage(); });
 $('pair-form').addEventListener('submit', async e => {
  e.preventDefault(); $('pair-button').disabled = true;
- try { const result = await api('pair', { pin: $('code').value }); token = result.token; storage.set('gspro-token', token); $('code').value = ''; paired(true); message('Paired with your PC.'); await poll(); }
+ try { const result = await api('pair', { pin: $('code').value }); token = result.token; storage.set('gspro-token', token); $('code').value = ''; paired(true); message('Paired with your PC.'); await poll(); await loadSoftware(); }
  catch (e) { message(e.message); } finally { $('pair-button').disabled = false; }
 });
 $('disconnect').onclick = async () => {
@@ -209,7 +232,7 @@ async function init() {
   favorites = Array.isArray(favorites) ? [...new Set(favorites.filter(id => Object.hasOwn(actions, id) && !['Aim', 'Keyboard'].includes(actions[id].group)))] : [...defaultFavorites];
   Object.keys(actions).filter(id => actions[id].group === 'Aim').forEach(id => $('aim').append(button(id)));
   ['enter', 'backspace'].forEach(id => $('keyboard-buttons').append(button(id)));
-  renderPage(); renderSettings(); paired(!!token); await poll(); setInterval(poll, 1500);
+  renderPage(); renderSettings(); paired(!!token); await poll(); if (token) await loadSoftware(); setInterval(poll, 1500);
  } catch { message('Cannot load the controls. Check your PC connection and refresh.'); }
 }
 init();

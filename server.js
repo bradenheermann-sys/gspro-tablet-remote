@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
 const { ACTIONS } = require('./shortcuts');
 const { WindowsBridge } = require('./bridge');
+const { createSoftwareLauncher } = require('./software-launcher');
 
 function lanAddresses(port) {
   return Object.entries(os.networkInterfaces()).flatMap(([name, entries]) =>
@@ -16,7 +17,7 @@ function localRequest(req) {
   return ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) &&
     /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host || '');
 }
-function createController({ bridge, pin = '1220', addresses = lanAddresses } = {}) {
+function createController({ bridge, pin = '1220', addresses = lanAddresses, software = createSoftwareLauncher() } = {}) {
   const sessions = new Set(), attempts = new Map();
   let activeHold = null;
   const reject = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
@@ -38,7 +39,7 @@ function createController({ bridge, pin = '1220', addresses = lanAddresses } = {
     res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
     try {
       const url = new URL(req.url, 'http://localhost');
-      if (url.pathname.startsWith('/host') || url.pathname === '/api/host') {
+      if (url.pathname.startsWith('/host') || url.pathname === '/api/host' || url.pathname.startsWith('/api/host/')) {
         if (!localRequest(req)) return reply(res, 403, { error: 'Open PC setup at localhost on the gaming PC.' });
       }
       const files = { '/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css', '/host': 'host.html', '/host.js': 'host.js', '/app.webmanifest': 'app.webmanifest' };
@@ -50,7 +51,7 @@ function createController({ bridge, pin = '1220', addresses = lanAddresses } = {
         return res.end(fs.readFileSync(path.join(__dirname, 'public', file)));
       }
       if (req.method === 'GET' && url.pathname === '/api/actions') return reply(res, 200, ACTIONS);
-      if (req.method === 'GET' && url.pathname === '/api/host') return reply(res, 200, { pin, addresses: addresses(server.address().port) });
+      if (req.method === 'GET' && url.pathname === '/api/host') return reply(res, 200, { pin, addresses: addresses(server.address().port), software: software.list(true) });
       if (req.method === 'GET' && url.pathname === '/host-qr') {
         const selected = addresses(server.address().port).find(a => a.url === url.searchParams.get('url'));
         if (!selected) return reply(res, 400, { error: 'Choose a listed network address.' });
@@ -64,6 +65,7 @@ function createController({ bridge, pin = '1220', addresses = lanAddresses } = {
       let data;
       try { data = JSON.parse(body || '{}'); } catch { reject('Invalid JSON'); }
       if (!data || typeof data !== 'object' || Array.isArray(data)) reject('Expected an object');
+      if (url.pathname === '/api/host/software') return reply(res, 200, { software: software.configure(data.paths) });
       if (url.pathname === '/api/pair') {
         const ip = req.socket.remoteAddress;
         for (const [key, value] of attempts) if (Date.now() > value.until) attempts.delete(key);
@@ -76,6 +78,11 @@ function createController({ bridge, pin = '1220', addresses = lanAddresses } = {
       const owner = req.headers.authorization?.replace('Bearer ', '');
       if (!sessions.has(owner)) return reply(res, 401, { error: 'Session expired. Reconnect using your pairing PIN.' });
       expireHold();
+      if (url.pathname === '/api/software') return reply(res, 200, { software: software.list() });
+      if (url.pathname === '/api/launch') {
+        await release();
+        return reply(res, 200, await software.launch(data.program));
+      }
       if (url.pathname === '/api/unpair') { sessions.delete(owner); await release(owner); return reply(res, 200, { ok: true }); }
       if (url.pathname === '/api/status' || url.pathname === '/api/ping') {
         let state = 'bridge-unavailable';

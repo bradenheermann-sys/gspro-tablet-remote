@@ -5,8 +5,14 @@ const { createController } = require('./server');
 
 async function fixture(t) {
  const commands = [];
+ const launched = [], configured = [];
+ const software = {
+  list: includePaths => [{ id: 'gspro', label: 'GSPro', available: true, ...(includePaths ? { path: 'C:\\GSPro\\GSPLauncher.exe' } : {}) }],
+  async launch(id) { if (id !== 'gspro') throw new Error('Unknown program'); launched.push(id); return { ok: true, label: 'GSPro' }; },
+  configure(paths) { configured.push(paths); return this.list(true); }
+ };
  const bridge = { state: 'ready', fail: false, async request(command) { commands.push(command); if (this.fail) throw new Error('Bridge stopped'); return { ok: true, state: this.state }; } };
- const { server } = createController({ bridge, addresses: () => [{ name: 'Wi-Fi', url: 'http://192.168.1.5:8765' }] });
+ const { server } = createController({ bridge, software, addresses: () => [{ name: 'Wi-Fi', url: 'http://192.168.1.5:8765' }] });
  await new Promise(r => server.listen(0, '127.0.0.1', r));
  t.after(() => new Promise(r => { server.close(r); server.closeAllConnections(); }));
  const base = `http://127.0.0.1:${server.address().port}`;
@@ -15,7 +21,7 @@ async function fixture(t) {
   return { status: response.status, data: await response.json() };
  };
  const pair = async () => (await post('pair', { pin: '1220' })).data.token;
- return { base, post, pair, commands, bridge };
+ return { base, post, pair, commands, bridge, launched, configured };
 }
 test('serves the dashboard and documented practice controls', async t => {
  const f = await fixture(t); const dashboard = await fetch(f.base); assert.equal(dashboard.status, 200); assert.match(await dashboard.text(), /BayTap/);
@@ -86,7 +92,7 @@ test('validates pointer bounds, scroll steps, text size, and control characters'
 test('host pairing code requires loopback peer and loopback Host', async t => {
  const f = await fixture(t);
  assert.equal((await (await fetch(f.base + '/api/host')).json()).pin, '1220');
- for (const resource of ['/host', '/api/host', '/host-qr?url=http://192.168.1.5:8765']) {
+ for (const resource of ['/host', '/api/host', '/api/host/software', '/host-qr?url=http://192.168.1.5:8765']) {
   const code = await new Promise((resolve, reject) => {
    http.get(f.base + resource, { headers: { Host: 'remote.example' } }, response => { response.resume(); resolve(response.statusCode); }).on('error', reject);
   });
@@ -95,6 +101,31 @@ test('host pairing code requires loopback peer and loopback Host', async t => {
  const qr = await fetch(f.base + '/host-qr?url=' + encodeURIComponent('http://192.168.1.5:8765'));
  assert.equal(qr.status, 200); assert.match(await qr.text(), /<svg/);
  assert.equal((await fetch(f.base + '/host-qr?url=http://unlisted.example')).status, 400);
+});
+
+test('paired tablets can launch approved software before GSPro is ready, without exposing paths', async t => {
+ const f = await fixture(t);
+ assert.equal((await f.post('launch', { program: 'gspro' })).status, 401);
+ assert.equal((await f.post('software')).status, 401);
+ const token = await f.pair(); f.bridge.state = 'not-running';
+ assert.equal((await f.post('software', {}, token)).data.software[0].path, undefined);
+ assert.equal((await f.post('launch', { program: 'gspro' }, token)).status, 200);
+ assert.deepEqual(f.launched, ['gspro']);
+ for (const program of ['cmd.exe', '__proto__', 'constructor', '../gspro']) assert.equal((await f.post('launch', { program }, token)).status, 400);
+ assert.equal((await f.post('launch', { program: 'gspro' }, token, { Origin: 'http://other.example' })).status, 403);
+ assert.deepEqual(f.launched, ['gspro']);
+});
+
+test('only the local PC can configure software paths', async t => {
+ const f = await fixture(t);
+ assert.equal((await f.post('host/software', { paths: { gspro: 'C:\\GSPro\\GSPLauncher.exe' } }, '', { Origin: 'http://other.example' })).status, 403);
+ const code = await new Promise((resolve, reject) => {
+  const req = http.request(f.base + '/api/host/software', { method: 'POST', headers: { Host: 'remote.example' } }, res => { res.resume(); resolve(res.statusCode); });
+  req.on('error', reject); req.end(JSON.stringify({ paths: { gspro: 'anything' } }));
+ });
+ assert.equal(code, 403); assert.deepEqual(f.configured, []);
+ assert.equal((await f.post('host/software', { paths: { gspro: 'C:\\GSPro\\GSPLauncher.exe' } })).status, 200);
+ assert.equal(f.configured.length, 1);
 });
 test('rejects malformed and oversized bodies without sending input', async t => {
  const f = await fixture(t);

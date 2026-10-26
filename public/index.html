@@ -6,6 +6,9 @@
  <main>
   <section id="pairing"><div class="eyebrow">CONNECT TO YOUR BAY</div><h2>Ready when you are.</h2><p>Scan the QR code on your PC, then enter your four-digit pairing PIN.</p><form id="pair-form"><input id="code" aria-label="Pairing code" placeholder="0000" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"><button id="pair-button" class="primary">Connect tablet →</button></form><p class="hint">Same Wi-Fi. Open <strong>PC setup</strong> from the controller launcher to see your PIN.</p><button id="try-demo" class="quiet">Explore a demo</button></section>
   <div id="controller" hidden>
+   <nav id="software-launchers" aria-label="Launch PC software">
+    <button data-launch="uneekor" title="Configure this program on PC setup">Uneekor Launcher</button><button data-launch="connector" title="Configure this program on PC setup">Third-party Connector</button><button data-launch="view" title="Configure this program on PC setup">Uneekor VIEW</button><button data-launch="gspro" title="Configure this program on PC setup">Launch GSPro</button>
+   </nav>
    <div class="status"><div><strong id="connection" role="status">Connecting…</strong><div id="readiness" class="hint">Checking GSPro on your PC.</div></div><button id="disconnect" class="quiet">Unpair</button></div>
    <nav id="tabs" aria-label="Controller pages">
     <button data-page="Play" aria-pressed="true">Play</button><button data-page="Practice" aria-pressed="false">Practice</button><button data-page="More" aria-pressed="false">More</button><button data-page="Trackpad" aria-pressed="false">Trackpad</button><button data-page="Favorites" aria-pressed="false">Favorites</button>
@@ -22,8 +25,8 @@
     <form id="text-form"><label for="text-entry">Type into the selected GSPro text field</label><div class="text-row"><input id="text-entry" placeholder="Player name…" maxlength="120" autocomplete="off"><button data-input class="primary">Send text</button></div></form>
     <div id="keyboard-buttons" class="pointer-buttons"></div>
    </section>
-   <details id="favorite-settings"><summary>Customize favorites</summary><p class="hint">Choose controls, then use ↑ and ↓ to arrange them. This layout is saved on this tablet.</p><div id="favorite-choices"></div><div class="settings-actions"><button id="export" class="quiet">Export layout</button><button id="import-button" class="quiet">Import layout</button><input type="file" id="import" accept="application/json,.json" hidden><button id="reset-layout" class="quiet">Reset favorites</button></div></details>
-   <a id="download-icon" href="/assets/baytap.ico" download="BayTap.ico" hidden>Download desktop icon (.ico)</a>
+   <div id="favorite-tools" hidden><details id="favorite-settings"><summary>Customize favorites</summary><p class="hint">Choose controls, then use ↑ and ↓ to arrange them. This layout is saved on this tablet.</p><div id="favorite-choices"></div><div class="settings-actions"><button id="export" class="quiet">Export layout</button><button id="import-button" class="quiet">Import layout</button><input type="file" id="import" accept="application/json,.json" hidden><button id="reset-layout" class="quiet">Reset favorites</button></div></details>
+   <a id="download-icon" href="/assets/baytap.ico" download="BayTap.ico" hidden>Download desktop icon (.ico)</a></div>
   </div>
   <p id="message" role="status" aria-live="polite"></p>
  </main>
